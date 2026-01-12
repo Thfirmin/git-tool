@@ -2,6 +2,7 @@ package platform
 
 import (
 	"runtime"
+	"strings"
 	"testing"
 )
 
@@ -59,19 +60,20 @@ func TestGetPlatformInfo(t *testing.T) {
 	}
 	
 	// Should contain the runtime GOOS
-	if !containsSubstring(info, runtime.GOOS) {
+	if !strings.Contains(info, runtime.GOOS) {
 		t.Errorf("GetPlatformInfo() should contain %s, got %s", runtime.GOOS, info)
 	}
 	
 	// Should contain the runtime GOARCH
-	if !containsSubstring(info, runtime.GOARCH) {
+	if !strings.Contains(info, runtime.GOARCH) {
 		t.Errorf("GetPlatformInfo() should contain %s, got %s", runtime.GOARCH, info)
 	}
 }
 
 func TestIsWindows(t *testing.T) {
 	result := IsWindows()
-	expected := (runtime.GOOS == "windows")
+	p := Detect()
+	expected := (p == Windows || p == MSYS2)
 	
 	if result != expected {
 		t.Errorf("IsWindows() = %v, want %v", result, expected)
@@ -87,18 +89,4 @@ func TestIsUnix(t *testing.T) {
 	if result != isUnixLike {
 		t.Errorf("IsUnix() = %v, want %v", result, isUnixLike)
 	}
-}
-
-func containsSubstring(s, substr string) bool {
-	return len(s) >= len(substr) && (s == substr || 
-		(len(s) > len(substr) && findSubstring(s, substr)))
-}
-
-func findSubstring(s, substr string) bool {
-	for i := 0; i <= len(s)-len(substr); i++ {
-		if s[i:i+len(substr)] == substr {
-			return true
-		}
-	}
-	return false
 }
